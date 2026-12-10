@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, Plus } from 'lucide-react';
 import { useHealAssistant } from '../hooks/useHealAssistant';
-import type { SessionRecord } from '../lib/types';
+import { fetchFrequentArticles } from '../lib/apiClient';
+import type { KnowledgeArticle, SessionRecord } from '../lib/types';
 import { Composer } from './Composer';
 import { FlowBar } from './FlowBar';
 import { HealMark } from './HealMark';
@@ -14,6 +15,25 @@ export function FullWorkspaceView() {
   const chat = useHealAssistant();
   const [selectedRecord, setSelectedRecord] = useState<SessionRecord | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [frequentArticles, setFrequentArticles] = useState<KnowledgeArticle[]>([]);
+  const citedAnswers = chat.messages.filter((message) => message.role === 'assistant' && message.sources?.length).length;
+
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      fetchFrequentArticles().then((articles) => {
+        if (active) setFrequentArticles(articles);
+      });
+    };
+    refresh();
+    const interval = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [citedAnswers]);
 
   const mainRef = useRef<HTMLElement>(null);
   const threadEndRef = useRef<HTMLDivElement>(null);
@@ -43,6 +63,7 @@ export function FullWorkspaceView() {
         busy={chat.busy}
         demoMode={chat.demoMode}
         records={chat.records}
+        frequentArticles={frequentArticles}
         isOpenMobile={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         onNewConversation={handleNewConversation}

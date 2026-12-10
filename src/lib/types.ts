@@ -80,6 +80,12 @@ export interface ChatMessage {
   resetReceipt?: ResetReceiptData;
   quickFollowUps?: Array<{ label: string; action: 'ticket' | 'reset' }>;
   sources?: Array<{ id: number; title: string }>;
+  images?: Array<{ url: string; alt: string }>;
+}
+
+export interface KnowledgeArticle {
+  id: number;
+  title: string;
 }
 
 export interface SessionRecord {

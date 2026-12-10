@@ -242,6 +242,19 @@ export function MessageItem({
             }`}
           >
             <p className="whitespace-pre-wrap break-words">{message.text}</p>
+            {message.images && message.images.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {message.images.map((item) => (
+                  <img
+                    key={item.url}
+                    src={item.url}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="max-h-[320px] max-w-full rounded-lg border border-[#dce6f2] bg-white object-contain"
+                  />
+                ))}
+              </div>
+            )}
             {message.sources && message.sources.length > 0 && (
               <div className="mt-3 border-t border-[#dce6f2] pt-2 text-[11.5px] text-[#536982]">
                 <span className="font-medium">Base de conhecimento GLPI:</span>{' '}

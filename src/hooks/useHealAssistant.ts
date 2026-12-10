@@ -544,6 +544,7 @@ export function useHealAssistant() {
           kind: 'text',
           text: response.reply,
           sources: response.sources,
+          images: response.images,
           quickFollowUps: response.quickFollowUps,
         },
         true

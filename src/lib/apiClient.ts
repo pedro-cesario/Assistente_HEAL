@@ -4,7 +4,7 @@ import {
   simulateResetSave,
   simulateResetValidate,
 } from './demoApi';
-import type { HistoryTurn, TicketDraft } from './types';
+import type { HistoryTurn, KnowledgeArticle, TicketDraft } from './types';
 
 export interface ConfigResponse {
   resetAvailable: boolean;
@@ -14,6 +14,7 @@ export interface ConfigResponse {
 export interface ChatApiResponse {
   reply: string;
   sources?: Array<{ id: number; title: string }>;
+  images?: Array<{ url: string; alt: string }>;
   intent?: 'ticket' | 'reset';
   quickFollowUps?: Array<{ label: string; action: 'ticket' | 'reset' }>;
 }
@@ -101,6 +102,20 @@ export async function postChat(
     throw new Error('O assistente retornou uma resposta vazia. Tente novamente.');
   }
   return remote;
+}
+
+export async function fetchFrequentArticles(): Promise<KnowledgeArticle[]> {
+  if (isDemoBackend) return [];
+  try {
+    const response = await fetch('/api/knowledge/frequent', { cache: 'no-store' });
+    if (!response.ok) return [];
+    const data = (await response.json()) as { articles?: KnowledgeArticle[] };
+    return Array.isArray(data.articles)
+      ? data.articles.filter((item) => Number.isInteger(item.id) && typeof item.title === 'string').slice(0, 4)
+      : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function postTicket(data: TicketDraft): Promise<TicketApiResponse> {

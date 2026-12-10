@@ -9,7 +9,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { ActiveFlow, SessionRecord } from '../lib/types';
+import type { ActiveFlow, KnowledgeArticle, SessionRecord } from '../lib/types';
 import { HealMark } from './HealMark';
 
 interface SidebarProps {
@@ -17,6 +17,7 @@ interface SidebarProps {
   busy: boolean;
   demoMode: boolean;
   records: SessionRecord[];
+  frequentArticles: KnowledgeArticle[];
   isOpenMobile: boolean;
   onCloseMobile: () => void;
   onNewConversation: () => void;
@@ -27,18 +28,12 @@ interface SidebarProps {
   onClearRecords: () => void;
 }
 
-const QUICK_TOPICS = [
-  { label: 'Sistema Tasy lento ou travando', prompt: 'O Sistema Tasy está lento e travando no meu setor.' },
-  { label: 'Estação sem acesso à rede', prompt: 'O computador do setor está sem acesso à rede e internet.' },
-  { label: 'Impressora de etiquetas parada', prompt: 'A impressora de etiquetas não está imprimindo.' },
-  { label: 'Horário e plantão da TI', prompt: 'Qual é o horário de atendimento e plantão da TI?' },
-];
-
 export function Sidebar({
   activeFlow,
   busy,
   demoMode,
   records,
+  frequentArticles,
   isOpenMobile,
   onCloseMobile,
   onNewConversation,
@@ -187,22 +182,27 @@ export function Sidebar({
             Dúvidas frequentes
           </h2>
           <ul className="space-y-0.5">
-            {QUICK_TOPICS.map((topic) => (
-              <li key={topic.label}>
+            {frequentArticles.map((article) => (
+              <li key={article.id}>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => {
-                    onQuickPrompt(topic.prompt);
+                    onQuickPrompt(article.title);
                     onCloseMobile();
                   }}
                   className="w-full rounded-lg px-3 py-2 text-left text-[13px] leading-snug text-[#31455f] transition-colors hover:bg-[#e5edf7] hover:text-[#101e33] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134f9f]"
                 >
-                  {topic.label}
+                  {article.title}
                 </button>
               </li>
             ))}
           </ul>
+          {frequentArticles.length === 0 && (
+            <p className="px-3 py-2 text-[12px] leading-snug text-[#6d8099]">
+              Os artigos consultados pelo assistente aparecerão aqui.
+            </p>
+          )}
         </section>
 
         {/* Session records */}
