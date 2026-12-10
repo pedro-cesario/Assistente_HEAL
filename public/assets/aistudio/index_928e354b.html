@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f8fa">
+  <title>Assistente HEAL · Prévia interativa</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./demo-api.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <main class="chat">
+    <header class="topbar">
+      <span class="avatar" aria-hidden="true">✦</span>
+      <span class="identity"><strong>Assistente HEAL</strong><small><i class="status-dot"></i>Prévia interativa · ações simuladas</small></span>
+    </header>
+    <div class="thread" id="thread" role="log" aria-live="polite" aria-label="Conversa com o assistente">
+      <div class="message assistant welcome"><div class="bubble">Oi! Como posso ajudar? Se preferir, escolha uma opção para começar.
+        <div class="suggestions" aria-label="Sugestões do assistente">
+          <button type="button" id="suggest-ticket" class="suggestion">Abrir chamado</button>
+          <button type="button" id="suggest-reset" class="suggestion">Reset de senha</button>
+        </div>
+      </div></div>
+    </div>
+    <div id="composer-context" class="composer-context" hidden></div>
+    <form id="chat-form" class="composer">
+      <label for="chat-input" class="sr-only">Sua mensagem</label>
+      <textarea id="chat-input" name="message" rows="1" maxlength="4000" placeholder="Escreva uma mensagem..." autocomplete="off" required></textarea>
+      <label for="secure-input" class="sr-only">Nova senha</label>
+      <input id="secure-input" name="secret" type="password" autocomplete="new-password" hidden>
+      <button type="submit" id="send-button" aria-label="Enviar mensagem">➤</button>
+    </form>
+    <p class="hint" id="hint">O assistente fará as perguntas necessárias aqui no chat.</p>
+  </main>
+</body>
+</html>

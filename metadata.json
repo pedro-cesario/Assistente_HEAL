@@ -1,0 +1,6 @@
+{
+  "name": "Assistente HEAL",
+  "description": "Central interativa de suporte de TI do HEAL para abertura guiada de chamados, redefinição segura de senha e atendimento rápido.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
