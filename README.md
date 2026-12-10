@@ -1,6 +1,6 @@
 # Assistente HEAL
 
-Interface React do chatbot de suporte de TI do HEAL. A versão de conversa compacta é usada no Tasy Native; a central completa permanece disponível para uso no navegador.
+Interface React do chatbot de suporte de TI do HEAL. A versão de conversa compacta é usada no Tasy Native; o acesso direto abre a Central Completa, sem seletor de versões.
 
 ## Executar e validar
 
@@ -15,7 +15,7 @@ npm run build
 
 ## Tasy Native
 
-O Native abre `botUrl` em um `iframe` quando o painel do assistente é expandido. O Manager está configurado com `https://chatbot.heal.br`. Mesmo sem parâmetro, uma página incorporada abre diretamente a versão compacta. A URL `https://chatbot.heal.br/?mode=chatbot` também força essa versão; `?mode=workspace` mantém a central completa acessível de forma explícita.
+O Native abre `botUrl` em um `iframe` quando o painel do assistente é expandido. O Manager usa `https://chatbot.heal.br/?mode=chatbot`, porque o painel do Electron pode ter um referenciador local (`file://`). Requisições vindas de `tasy.heal.br` ou `tasyhml.heal.br` em HTTP/HTTPS também abrem o chatbot. O acesso direto a `https://chatbot.heal.br` abre somente a Central Completa. Não há seletor de versões na tela.
 
 O frontend chama a API no **mesmo domínio do bot**. O backend admite como origens de navegador `http://tasy.heal.br`, `https://tasy.heal.br`, `http://tasyhml.heal.br` e `https://tasyhml.heal.br`. Incorporar a página em `iframe` não exige CORS para as chamadas internas de mesmo domínio. O reset real exige que o próprio bot seja acessado por um proxy HTTPS confiável. Os clientes do Native precisam confiar na CA que emite o certificado de `chatbot.heal.br`; o Native rejeita erros de certificado para esse domínio.
 

@@ -1,9 +1,14 @@
 export type AppVersion = 'chatbot' | 'workspace';
 
-export function getInitialView(search: string, embedded: boolean): { embed: boolean; version: AppVersion } {
+const TASY_ORIGINS = new Set([
+  'http://tasy.heal.br', 'https://tasy.heal.br',
+  'http://tasyhml.heal.br', 'https://tasyhml.heal.br',
+]);
+
+export function getInitialView(search: string, referrer: string, embedded: boolean): AppVersion {
   const mode = new URLSearchParams(search).get('mode');
-  if (mode === 'chatbot') return { embed: true, version: 'chatbot' };
-  if (mode === 'workspace') return { embed: true, version: 'workspace' };
-  if (embedded) return { embed: true, version: 'chatbot' };
-  return { embed: false, version: 'chatbot' };
+  let fromTasy = false;
+  try { fromTasy = TASY_ORIGINS.has(new URL(referrer).origin); } catch { /* Sem referenciador. */ }
+  if (fromTasy || (embedded && mode === 'chatbot')) return 'chatbot';
+  return 'workspace';
 }

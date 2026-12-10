@@ -2,12 +2,22 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { getInitialView } from './viewMode';
 
-test('Tasy Native incorporado carrega a versão chatbot mesmo sem parâmetro', () => {
-  assert.deepEqual(getInitialView('', true), { embed: true, version: 'chatbot' });
-  assert.deepEqual(getInitialView('?mode=chatbot', true), { embed: true, version: 'chatbot' });
+test('acesso direto abre Central Completa', () => {
+  assert.equal(getInitialView('', '', false), 'workspace');
+  assert.equal(getInitialView('?mode=chatbot', '', false), 'workspace');
+  assert.equal(getInitialView('', 'https://outro.exemplo.br/pagina', false), 'workspace');
+  assert.equal(getInitialView('', 'file:///chat-host.html', true), 'workspace');
 });
 
-test('workspace continua acessível por rota explícita', () => {
-  assert.deepEqual(getInitialView('?mode=workspace', true), { embed: true, version: 'workspace' });
-  assert.deepEqual(getInitialView('', false), { embed: false, version: 'chatbot' });
+test('origens do Tasy em HTTP e HTTPS abrem o chatbot', () => {
+  for (const origin of [
+    'http://tasy.heal.br', 'https://tasy.heal.br',
+    'http://tasyhml.heal.br', 'https://tasyhml.heal.br',
+  ]) {
+    assert.equal(getInitialView('', `${origin}/tasy`, true), 'chatbot');
+  }
+});
+
+test('URL explícita do Manager abre o chatbot no iframe local do Native', () => {
+  assert.equal(getInitialView('?mode=chatbot', 'file:///chat-host.html', true), 'chatbot');
 });
