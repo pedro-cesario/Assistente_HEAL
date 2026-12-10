@@ -15,9 +15,9 @@ npm run build
 
 ## Tasy Native
 
-O Native abre `botUrl` em um `iframe` quando o painel do assistente é expandido. A URL recomendada para o Manager é a URL HTTPS pública do bot com `?mode=chatbot`. Mesmo sem o parâmetro, uma página incorporada abre diretamente a versão compacta. `?mode=workspace` mantém a central completa acessível de forma explícita.
+O Native abre `botUrl` em um `iframe` quando o painel do assistente é expandido. O Manager está configurado com `https://chatbot.heal.br`. Mesmo sem parâmetro, uma página incorporada abre diretamente a versão compacta. A URL `https://chatbot.heal.br/?mode=chatbot` também força essa versão; `?mode=workspace` mantém a central completa acessível de forma explícita.
 
-O frontend chama a API no **mesmo domínio do bot**. O backend admite como origens de navegador `http://tasy.heal.br`, `https://tasy.heal.br`, `http://tasyhml.heal.br` e `https://tasyhml.heal.br`. Incorporar a página em `iframe` não exige CORS para as chamadas internas de mesmo domínio. O reset real exige que o próprio bot seja acessado por um proxy HTTPS confiável.
+O frontend chama a API no **mesmo domínio do bot**. O backend admite como origens de navegador `http://tasy.heal.br`, `https://tasy.heal.br`, `http://tasyhml.heal.br` e `https://tasyhml.heal.br`. Incorporar a página em `iframe` não exige CORS para as chamadas internas de mesmo domínio. O reset real exige que o próprio bot seja acessado por um proxy HTTPS confiável. Os clientes do Native precisam confiar na CA que emite o certificado de `chatbot.heal.br`; o Native rejeita erros de certificado para esse domínio.
 
 ## API usada pela interface
 
