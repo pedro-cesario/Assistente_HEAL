@@ -1,19 +1,12 @@
 import { useState } from 'react';
 import { ChatbotWidgetView } from './components/ChatbotWidgetView';
 import { FullWorkspaceView } from './components/FullWorkspaceView';
-
-type AppVersion = 'chatbot' | 'workspace';
-
-function getInitialEmbedMode(): { embed: boolean; version: AppVersion } {
-  const params = new URLSearchParams(window.location.search);
-  const mode = params.get('mode');
-  if (mode === 'chatbot') return { embed: true, version: 'chatbot' };
-  if (mode === 'workspace') return { embed: true, version: 'workspace' };
-  return { embed: false, version: 'chatbot' };
-}
+import { getInitialView, type AppVersion } from './lib/viewMode';
 
 export default function App() {
-  const [{ embed, version: initialVersion }] = useState(() => getInitialEmbedMode());
+  const [{ embed, version: initialVersion }] = useState(() =>
+    getInitialView(window.location.search, window.self !== window.top)
+  );
   const [version, setVersion] = useState<AppVersion>(initialVersion);
 
   if (embed) {

@@ -227,11 +227,10 @@ export function MessageItem({
                   já está ativa.
                 </p>
                 <p className="pt-0.5 text-[11.5px] text-[#486855] tabular-nums">
-                  Registro{' '}
-                  <span className="font-mono font-medium">
-                    #{message.resetReceipt.protocol}
-                  </span>{' '}
-                  <span aria-hidden="true">·</span> {message.resetReceipt.completedAt}
+                  {message.resetReceipt.protocol && (
+                    <>Registro <span className="font-mono font-medium">#{message.resetReceipt.protocol}</span> · </>
+                  )}
+                  {message.resetReceipt.completedAt}
                 </p>
               </div>
             </div>

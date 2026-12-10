@@ -41,6 +41,7 @@ export function FullWorkspaceView() {
       <Sidebar
         activeFlow={chat.flow}
         busy={chat.busy}
+        demoMode={chat.demoMode}
         records={chat.records}
         isOpenMobile={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}

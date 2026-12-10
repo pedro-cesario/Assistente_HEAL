@@ -37,12 +37,12 @@ test('birth date validation accepts valid past calendar dates and rejects invali
 });
 
 test('password checks and validation enforce length, letter, number, and symbol', () => {
-  assert.equal(validPassword('Heal@2026'), true);
+  assert.equal(validPassword('Exemplo@1234'), true);
   assert.equal(validPassword('Heal2026'), false);
   assert.equal(validPassword('He@1'), false);
   assert.equal(validPassword('12345678!'), false);
 
-  const checks = getPasswordChecks('Heal@2026');
+  const checks = getPasswordChecks('Exemplo@1234');
   assert.deepEqual(checks, {
     minLength: true,
     hasLetter: true,
@@ -93,7 +93,7 @@ test('simulated demo API handles reset validation, save, ticket creation, and ge
     /Não consegui confirmar esses dados na prévia/
   );
 
-  const saved = simulateResetSave(validated.token, 'Heal@2026', 'Heal@2026');
+  const saved = simulateResetSave(validated.token, 'Exemplo@1234', 'Exemplo@1234');
   assert.ok(saved.protocol.startsWith('RS-'));
 
   const draft = finalizeTicketDraft({

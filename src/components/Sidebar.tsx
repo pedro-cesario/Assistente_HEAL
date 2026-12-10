@@ -15,6 +15,7 @@ import { HealMark } from './HealMark';
 interface SidebarProps {
   activeFlow: ActiveFlow;
   busy: boolean;
+  demoMode: boolean;
   records: SessionRecord[];
   isOpenMobile: boolean;
   onCloseMobile: () => void;
@@ -36,6 +37,7 @@ const QUICK_TOPICS = [
 export function Sidebar({
   activeFlow,
   busy,
+  demoMode,
   records,
   isOpenMobile,
   onCloseMobile,
@@ -50,6 +52,7 @@ export function Sidebar({
 
   const handleCopy = async (record: SessionRecord, event: React.MouseEvent) => {
     event.stopPropagation();
+    if (!record.protocol) return;
     try {
       await navigator.clipboard.writeText(record.protocol);
     } catch {
@@ -252,10 +255,12 @@ export function Sidebar({
                         className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#134f9f] rounded"
                       >
                         <div className="flex items-center gap-1.5 text-[12px] text-[#556a84]">
-                          <span className="font-mono font-medium tabular-nums text-[#134f9f]">
-                            #{record.protocol}
-                          </span>
-                          <span aria-hidden="true">·</span>
+                          {record.protocol && (
+                            <>
+                              <span className="font-mono font-medium tabular-nums text-[#134f9f]">#{record.protocol}</span>
+                              <span aria-hidden="true">·</span>
+                            </>
+                          )}
                           <span className="tabular-nums">{record.createdAt}</span>
                         </div>
                         <p className="mt-1 text-[13px] font-medium leading-snug text-[#101e33] truncate">
@@ -265,7 +270,7 @@ export function Sidebar({
                           {record.subtitle}
                         </p>
                       </button>
-                      <button
+                      {record.protocol && <button
                         type="button"
                         onClick={(e) => handleCopy(record, e)}
                         aria-label={`Copiar protocolo ${record.protocol}`}
@@ -277,7 +282,7 @@ export function Sidebar({
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
-                      </button>
+                      </button>}
                     </div>
                   </li>
                 );
@@ -289,7 +294,7 @@ export function Sidebar({
 
       {/* Footer note */}
       <div className="shrink-0 border-t border-[#dce4ee] px-5 py-3.5 text-[12px] text-[#556a84] flex items-center justify-between gap-2">
-        <span>Prévia interativa · dados simulados</span>
+        <span>{demoMode ? 'Prévia interativa · dados simulados' : 'Suporte de TI HEAL'}</span>
         {activeFlow && (
           <button
             type="button"

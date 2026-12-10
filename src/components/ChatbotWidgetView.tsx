@@ -43,7 +43,7 @@ export function ChatbotWidgetView({ embedOnly = false }: ChatbotWidgetViewProps)
               Assistente HEAL
             </h1>
             <p className="mt-0.5 text-[11.5px] leading-tight text-[#556a84] truncate">
-              Suporte de TI · Disponível para ajudar
+              {chat.demoMode ? 'Prévia · ações simuladas' : 'Suporte de TI · Disponível para ajudar'}
             </p>
           </div>
         </div>

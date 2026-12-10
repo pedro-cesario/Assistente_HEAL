@@ -55,12 +55,14 @@ export function useHealAssistant() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
-  const [resetAvailable, setResetAvailable] = useState(true);
+  const [resetAvailable, setResetAvailable] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
   const [records, setRecords] = useState<SessionRecord[]>(() => loadRecords());
 
   const flowRef = useRef<ActiveFlow>(flow);
   const historyRef = useRef<HistoryTurn[]>(history);
   const resetAvailableRef = useRef(resetAvailable);
+  const busyRef = useRef(false);
   const sessionTokenRef = useRef(0);
 
   flowRef.current = flow;
@@ -70,7 +72,10 @@ export function useHealAssistant() {
   useEffect(() => {
     let active = true;
     void fetchConfig().then((cfg) => {
-      if (active) setResetAvailable(cfg.resetAvailable);
+      if (active) {
+        setResetAvailable(cfg.resetAvailable);
+        setDemoMode(cfg.demoMode);
+      }
     });
     return () => {
       active = false;
@@ -141,6 +146,7 @@ export function useHealAssistant() {
 
   const resetConversation = () => {
     sessionTokenRef.current += 1;
+    busyRef.current = false;
     setBusy(false);
     setIsTyping(false);
     setMessages([]);
@@ -500,7 +506,7 @@ export function useHealAssistant() {
   };
 
   const handleGeneralInput = async (value: string, token: number) => {
-    if (isSensitive(value)) {
+    if (isSensitive(value) || (/\bsenha\b/i.test(value) && !detectIntent(value))) {
       appendMessage({
         role: 'user',
         kind: 'masked',
@@ -561,19 +567,22 @@ export function useHealAssistant() {
   };
 
   const runAction = async (work: (token: number) => Promise<void>) => {
-    if (busy) return;
+    if (busyRef.current) return;
     const token = sessionTokenRef.current;
+    busyRef.current = true;
     setBusy(true);
     try {
       await work(token);
     } finally {
       if (sessionTokenRef.current === token) {
+        busyRef.current = false;
         setBusy(false);
       }
     }
   };
 
   const submitDraft = (overrideValue?: string) => {
+    if (busyRef.current) return;
     const isSecret =
       flowRef.current?.kind === 'reset' &&
       RESET_STEP_META[flowRef.current.step].secret;
@@ -657,6 +666,7 @@ export function useHealAssistant() {
     setDraft,
     busy,
     isTyping,
+    demoMode,
     records,
     clearRecords: () => setRecords([]),
     secretMode,

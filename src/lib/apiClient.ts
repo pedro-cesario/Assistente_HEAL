@@ -31,10 +31,12 @@ export interface ResetSaveApiResponse {
   protocol: string;
 }
 
-let isDemoBackend = false;
+// A demonstração é explícita e só existe no servidor de desenvolvimento.
+// Falhas da API de produção nunca podem virar sucesso simulado.
+const isDemoBackend = import.meta.env?.DEV &&
+  new URLSearchParams(window.location.search).get('demo') === '1';
 
-async function postJson<T>(url: string, payload: unknown): Promise<T | null> {
-  if (isDemoBackend) return null;
+async function postJson<T>(url: string, payload: unknown): Promise<T> {
   try {
     const response = await fetch(url, {
       method: 'POST',
@@ -43,35 +45,34 @@ async function postJson<T>(url: string, payload: unknown): Promise<T | null> {
       cache: 'no-store',
     });
     const contentType = response.headers.get('content-type') ?? '';
-    if (!contentType.includes('application/json')) {
-      isDemoBackend = true;
-      return null;
-    }
-    const body = await response.json().catch(() => ({}));
+    const body = contentType.includes('application/json')
+      ? await response.json().catch(() => ({}))
+      : {};
     if (!response.ok) {
       throw new Error(
         (body as { detail?: string }).detail ||
-          'Não foi possível completar a operação.'
+          `O serviço não respondeu corretamente (${response.status}). Tente novamente mais tarde.`
       );
+    }
+    if (!contentType.includes('application/json')) {
+      throw new Error('O servidor retornou uma resposta inesperada. Nenhuma ação foi confirmada.');
     }
     return body as T;
   } catch (error) {
-    // Re-throw explicit API error responses; fall back to demo only on transport/404-HTML
     if (error instanceof TypeError) {
-      isDemoBackend = true;
-      return null;
+      throw new Error('Sem conexão com o servidor. Nenhuma ação foi confirmada.');
     }
     throw error;
   }
 }
 
 export async function fetchConfig(): Promise<ConfigResponse> {
+  if (isDemoBackend) return { resetAvailable: true, demoMode: true };
   try {
     const response = await fetch('/api/config', { cache: 'no-store' });
     const contentType = response.headers.get('content-type') ?? '';
     if (!response.ok || !contentType.includes('application/json')) {
-      isDemoBackend = true;
-      return { resetAvailable: true, demoMode: true };
+      return { resetAvailable: false, demoMode: false };
     }
     const data = (await response.json()) as {
       resetAvailable?: boolean;
@@ -79,11 +80,10 @@ export async function fetchConfig(): Promise<ConfigResponse> {
     };
     return {
       resetAvailable: Boolean(data.resetAvailable),
-      demoMode: data.model === 'prévia local',
+      demoMode: false,
     };
   } catch {
-    isDemoBackend = true;
-    return { resetAvailable: true, demoMode: true };
+    return { resetAvailable: false, demoMode: false };
   }
 }
 
@@ -91,30 +91,37 @@ export async function postChat(
   message: string,
   history: HistoryTurn[]
 ): Promise<ChatApiResponse> {
+  if (isDemoBackend) return simulateGeneralReply(message, history);
   const remote = await postJson<ChatApiResponse>('/api/chat', {
     message,
     history,
   });
-  if (remote) return remote;
-  return simulateGeneralReply(message, history);
+  if (typeof remote.reply !== 'string' || !remote.reply.trim()) {
+    throw new Error('O assistente retornou uma resposta vazia. Tente novamente.');
+  }
+  return remote;
 }
 
 export async function postTicket(data: TicketDraft): Promise<TicketApiResponse> {
+  if (isDemoBackend) return simulateCreateTicket(data);
   const remote = await postJson<TicketApiResponse>('/api/tickets', data);
-  if (remote) return remote;
-  return simulateCreateTicket(data);
+  if (!/^\d+$/.test(String(remote.ticketId ?? ''))) {
+    throw new Error('O sistema não confirmou o número do chamado. Consulte a TI antes de tentar novamente.');
+  }
+  return remote;
 }
 
 export async function postResetValidate(
   cpf: string,
   birthDate: string
 ): Promise<ResetValidateApiResponse> {
+  if (isDemoBackend) return simulateResetValidate(cpf, birthDate);
   const remote = await postJson<ResetValidateApiResponse>(
     '/api/reset/validate',
     { cpf, birthDate }
   );
-  if (remote) return remote;
-  return simulateResetValidate(cpf, birthDate);
+  if (!remote.token) throw new Error('A validação não foi confirmada pelo servidor.');
+  return remote;
 }
 
 export async function postResetSave(
@@ -122,16 +129,14 @@ export async function postResetSave(
   newPassword: string,
   confirmPassword: string
 ): Promise<ResetSaveApiResponse> {
+  if (isDemoBackend) {
+    const simulated = simulateResetSave(token, newPassword, confirmPassword);
+    return { success: true, protocol: simulated.protocol };
+  }
   const remote = await postJson<{ success?: boolean; protocol?: string }>(
     '/api/reset/save',
     { token, newPassword, confirmPassword }
   );
-  if (remote) {
-    return {
-      success: Boolean(remote.success ?? true),
-      protocol: remote.protocol ?? `RS-${String(Date.now()).slice(-4)}`,
-    };
-  }
-  const simulated = simulateResetSave(token, newPassword, confirmPassword);
-  return { success: true, protocol: simulated.protocol };
+  if (remote.success !== true) throw new Error('O servidor não confirmou a alteração da senha.');
+  return { success: true, protocol: remote.protocol ?? '' };
 }

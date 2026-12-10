@@ -22,6 +22,7 @@ export function RecordDetailModal({ record, onClose }: RecordDetailModalProps) {
   if (!record) return null;
 
   const handleCopy = async () => {
+    if (!record.protocol) return;
     try {
       await navigator.clipboard.writeText(record.protocol);
     } catch {
@@ -54,14 +55,14 @@ export function RecordDetailModal({ record, onClose }: RecordDetailModalProps) {
               id="record-detail-title"
               className="mt-1 font-mono text-[18px] font-semibold tabular-nums text-[#134f9f]"
             >
-              #{record.protocol}
+              {record.protocol ? `#${record.protocol}` : 'Reset de senha'}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar detalhes do protocolo"
+            aria-label="Fechar detalhes"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#516884] hover:bg-[#e5edf7] hover:text-[#101e33] focus-visible:outline-2 focus-visible:outline-[#134f9f]"
           >
             <X className="h-4.5 w-4.5" />
@@ -102,7 +103,7 @@ export function RecordDetailModal({ record, onClose }: RecordDetailModalProps) {
         </div>
 
         <div className="flex items-center justify-end gap-2.5 border-t border-[#e5ecf5] bg-[#fafcff] px-5 py-3.5">
-          <button
+          {record.protocol && <button
             type="button"
             onClick={handleCopy}
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#cad7e8] bg-white px-3.5 py-2 text-[13px] font-medium text-[#172e4f] transition-colors hover:border-[#134f9f] hover:text-[#134f9f] focus-visible:outline-2 focus-visible:outline-[#134f9f] whitespace-nowrap"
@@ -118,7 +119,7 @@ export function RecordDetailModal({ record, onClose }: RecordDetailModalProps) {
                 <span>Copiar protocolo</span>
               </>
             )}
-          </button>
+          </button>}
           <button
             type="button"
             onClick={onClose}
