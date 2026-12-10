@@ -543,6 +543,7 @@ export function useHealAssistant() {
           role: 'assistant',
           kind: 'text',
           text: response.reply,
+          sources: response.sources,
           quickFollowUps: response.quickFollowUps,
         },
         true

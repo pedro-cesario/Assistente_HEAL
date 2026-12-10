@@ -79,6 +79,7 @@ export interface ChatMessage {
   ticketReceipt?: TicketReceiptData;
   resetReceipt?: ResetReceiptData;
   quickFollowUps?: Array<{ label: string; action: 'ticket' | 'reset' }>;
+  sources?: Array<{ id: number; title: string }>;
 }
 
 export interface SessionRecord {

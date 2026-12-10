@@ -13,6 +13,7 @@ export interface ConfigResponse {
 
 export interface ChatApiResponse {
   reply: string;
+  sources?: Array<{ id: number; title: string }>;
   intent?: 'ticket' | 'reset';
   quickFollowUps?: Array<{ label: string; action: 'ticket' | 'reset' }>;
 }

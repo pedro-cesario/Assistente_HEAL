@@ -242,6 +242,12 @@ export function MessageItem({
             }`}
           >
             <p className="whitespace-pre-wrap break-words">{message.text}</p>
+            {message.sources && message.sources.length > 0 && (
+              <div className="mt-3 border-t border-[#dce6f2] pt-2 text-[11.5px] text-[#536982]">
+                <span className="font-medium">Base de conhecimento GLPI:</span>{' '}
+                {message.sources.map((source) => `#${source.id} ${source.title}`).join(' · ')}
+              </div>
+            )}
             {message.quickFollowUps && message.quickFollowUps.length > 0 && (
               <div className="mt-2.5 flex flex-wrap gap-1.5 pt-0.5">
                 {message.quickFollowUps.map((followUp) => (
